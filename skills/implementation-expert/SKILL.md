@@ -67,7 +67,7 @@ Three ideas unlock everything else:
 | `interest-matching` | Interest Matching | Activity-derived interest facets + user matching; requires `ai-search` |
 | `events` | Events | Events, RSVPs, hosts/invites |
 
-Removing a bundle is **destructive** — it drops the bundle's tables and clears references to it from other bundles (e.g. dropping `spaces` nulls `spaceId` everywhere). `reputation` is doubly lossy (also drops all grant history and zeroes every user's `reputation`). No undo. A bundle can't be removed while a dependent is installed (remove `comments`/`collections` before `entities`, `interest-matching` before `ai-search`). Bundles are managed on the project's **Database** page in the dashboard (`dash.sublay.io/<projectId>/database`) or via the bundle install API.
+Removing a bundle is **destructive** — it drops the bundle's tables and clears references to it from other bundles (e.g. dropping `spaces` nulls `spaceId` everywhere). `reputation` is doubly lossy (also drops all grant history and zeroes every user's `reputation`). No undo. A bundle can't be removed while a dependent is installed (remove `comments`/`collections` before `entities`, `interest-matching` before `ai-search`). Bundles are managed on the project's **Database** page in the dashboard (`dash.sublay.io/<projectId>/database`). There is no bundle install API.
 
 ## Users & auth *(core)*
 
@@ -180,7 +180,7 @@ Native OS push to iOS (APNs), Android (FCM), and Web Push. Clients register devi
 **Space-scoped**, not a single number. Each user accrues reputation into a **general (project-wide) bucket plus one bucket per space**; their `reputation` field is the maintained sum of all of them and is always returned. Missing buckets read as `0`, and scores can go negative. Reputation is **earned** automatically (creating entities/comments, receiving votes and reactions) or **granted** deliberately.
 
 - Read per-space reputation by opting into a **`spaceReputation`** field on any user-returning response — request a specific space, the general bucket, or (on space-context endpoints) the space in context, optionally summing a space's whole subtree.
-- **Reputation grants** — the primitive for tipping, bounties, awards, "best answer": a **transfer** (`sourceType: "user"`) debits the sender's bucket and credits the recipient's bucket for the same space (`useCreateReputationGrant`), while a **mint** (`sourceType: "app"`, service/master key only) creates or destroys reputation. A grant can annotate an entity, comment, or chat message (`include: "grants"` returns a per-item summary); the history is listable (`useFetchManyReputationGrantsWrapper`). Your app owns the rules for *why* a grant happens.
+- **Reputation grants** — the primitive for tipping, bounties, awards, "best answer": a **transfer** (`sourceType: "user"`) debits the sender's bucket and credits the recipient's bucket for the same space (`useCreateReputationGrant`), while a **mint** (`sourceType: "app"`, service key only) creates or destroys reputation. A grant can annotate an entity, comment, or chat message (`include: "grants"` returns a per-item summary); the history is listable (`useFetchManyReputationGrantsWrapper`). Your app owns the rules for *why* a grant happens.
 - Works with or without `spaces` (without, only the general bucket accrues).
 
 ### Moderation *(moderation bundle)*
