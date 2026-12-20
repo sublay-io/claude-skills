@@ -17,7 +17,7 @@ The first command registers this repo as a plugin marketplace; the second instal
 
 ## What's included
 
-- **implementation-expert** — a complete, accurate map of Sublay's models, bundles, and capabilities (entities, spaces, chat, custom tables, storage, semantic search & AI, and more), organized by domain. It's a first point of contact, not a full spec: for exact hook signatures, params, and endpoint shapes it points at the live docs.
+- **implementation-expert** — a complete, accurate map of Sublay's models, bundles, and capabilities (entities, spaces, chat, custom tables, storage, semantic search & AI, and more), organized by domain. It's a first point of contact, not a full spec: for exact hook signatures, params, and endpoint shapes it points at the live docs. It covers both API versions, v7 (the default release) and the v8 beta, and works out which one a project uses before writing code.
 
 Installing the plugin also wires up the public Sublay docs MCP server (`https://docs.sublay.io/mcp`, no auth) via [`.mcp.json`](.mcp.json), so the skills can pull exact field and endpoint detail on demand.
 
