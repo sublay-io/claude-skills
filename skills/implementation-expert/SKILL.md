@@ -22,7 +22,7 @@ You are the reference an agent consults before building anything on Sublay. Your
 
 Two API versions are live. **v7 is the default release; v8 is a beta.** They serve the same projects, bundles, and data, but their requests, responses, and SDK signatures differ, so settle the version before writing code and never mix them in one package.
 
-1. **Installed packages.** The major version of `@sublay/react-js`, `react-native`, `expo`, `core`, `node`, or `js` is the API version it calls: `7.x` → v7, `8.x` (such as `8.0.0-beta.2`) → v8. Read the installed version or lockfile rather than trusting a range or tag. Ignore `@sublay/cli` and `@sublay/ui-core-*`: they are 7.x either way. Check each app in a repo separately; a web app and a backend can be on different versions.
+1. **Installed packages.** The major version of `@sublay/react-js`, `react-native`, `expo`, `core`, `node`, or `js` is the API version it calls: `7.x` → v7, `8.x` (such as `8.0.0-beta.N`) → v8. Read the installed version or lockfile rather than trusting a range or tag. Ignore `@sublay/cli` and `@sublay/ui-core-*`: they are 7.x either way. Check each app in a repo separately; a web app and a backend can be on different versions.
 2. **No SDK?** Look at the path the code calls: `api.sublay.io/v7/...` or `/v8/...`.
 3. **Starting fresh, or no evidence?** Ask. With no preference, use v7. Never move a project to the other version unless asked.
 
@@ -103,7 +103,7 @@ One unified identity per project — every other model hangs off a user. Fetch u
 - **OAuth** — Google, GitHub, Apple, Facebook; several OAuth identities (and a password) can link to one account, and an OAuth-only user can set an initial password. OAuth lives in `core`, so it works on every project without an extra bundle.
 - **External JWT** — your backend signs a JWT and Sublay creates/matches the user from it. Keep your existing auth stack and run Sublay alongside it.
 
-**Multi-account**: up to 5 accounts signed in at once on one device, with switching (`useAccounts`, `useSwitchAccount`, `useAddAccount`, …). **Self-service account deletion** is a two-step emailed-code flow (`useRequestAccountDeletion` → `useConfirmAccountDeletion`). A **service key** (project owner, `@sublay/node`) can act on behalf of a user. **v7:** name them in `userId` on most calls, or in `actingUserId` where `userId` is already the target; a key also bypasses ownership checks. **v8:** always `actingUserId`, and the call gets exactly that user's permissions. Never ship a service key to a client.
+**Multi-account**: up to 5 accounts signed in at once on one device, with switching (`useAccounts`, `useSwitchAccount`, `useAddAccount`, …). **Self-service account deletion** is a two-step emailed-code flow (`useRequestAccountDeletion` → `useConfirmAccountDeletion`). A **service key** (project owner, `@sublay/node`) can act on behalf of a user. **v7:** name them in `userId` on most calls, or in `actingUserId` on workspace calls, reputation grants, and wherever `userId` is already the target (follows, connections, blocks); outside workspaces, a key also bypasses ownership checks. **v8:** always `actingUserId`, and the call gets exactly that user's permissions. Never ship a service key to a client.
 
 ## Content models
 
@@ -259,7 +259,7 @@ Matches people by **activity-derived interests**, not a static profile field. Ac
 
 - **`foreignId`** — attach Sublay to *existing* content/users without migrating IDs. Address entities/users by your own ID or a static handle.
 - **`include` params** — most fetches take an `include` array to hydrate related data (author, space, top comment, saved-state, files) in one round trip instead of N+1.
-- **Lists & pagination** — browse/sort/filter hooks over entities (`useEntityList`) and spaces (`useSpaceList`), each keyed by a `listId`; most other lists (events, workspaces, grants, …) use `useFetchMany…Wrapper` hooks.
+- **Lists & pagination** — browse/sort/filter hooks over entities (`useEntityList`) and spaces (`useSpaceList`), each keyed by a `listId`; **v8** adds `useWorkspaceList`. Most other lists (events, grants, …) use `useFetchMany…Wrapper` hooks.
 - **Drafts, soft deletes** — entities support drafts. Deletes are hard by default; soft delete (`deletedAt`, excluded from reads) is opt-in — a paid-plan project setting for entities, or the `paranoid` flag on a custom table.
 - **Service keys** — server-side (`@sublay/node`) power: act as a user or as your app, do DDL on custom tables, increment views. How a key names the user differs by version (see Users & auth). Never ship a service key to a client.
 - **Plan vs bundle are orthogonal** — a feature can need its bundle (provisioning) *and* a paid plan. Paid-only today: semantic search, AI Ask, interest matching, and the entity/space deletion settings. A missing bundle is a 403 `database/tables-not-available`; a plan-gated AI call is a 403 `project/plan-required`.
